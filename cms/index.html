@@ -1,0 +1,278 @@
+<!-- Draft: unlinked CMS reference page — do not link from site -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="robots" content="noindex,nofollow" />
+  <title>CMS data catalog — complete reference</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+    :root{
+      --paper:#F7F5F0;
+      --ink:#1E1B16;
+      --ink-soft:#5B564C;
+      --rule:#D8D3C6;
+      --free:#2F5D46;
+      --free-bg:#E4EEE6;
+      --paid:#8A3B23;
+      --paid-bg:#F4E4DB;
+      --mixed:#6E5A1E;
+      --mixed-bg:#F0E9D2;
+      --accent:#8A3B23;
+    }
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      background:var(--paper);
+      color:var(--ink);
+      font-family:'IBM Plex Sans', sans-serif;
+      line-height:1.55;
+    }
+    .wrap{max-width:920px;margin:0 auto;padding:56px 32px 100px;}
+
+    header.top{border-bottom:2px solid var(--ink);padding-bottom:28px;margin-bottom:40px;}
+    .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:10px;}
+    h1{font-family:'Source Serif 4',serif;font-weight:600;font-size:42px;margin:0 0 10px;letter-spacing:-0.01em;}
+    .sub{font-size:16px;color:var(--ink-soft);max-width:640px;}
+
+    .legend{display:flex;gap:18px;margin-top:22px;flex-wrap:wrap;}
+    .chip{display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono',monospace;font-size:12px;padding:5px 10px;border-radius:3px;}
+    .chip.free{background:var(--free-bg);color:var(--free);}
+    .chip.paid{background:var(--paid-bg);color:var(--paid);}
+    .chip.mixed{background:var(--mixed-bg);color:var(--mixed);}
+    .dot{width:7px;height:7px;border-radius:50%;background:currentColor;}
+
+    nav.toc{
+      background:#fff;border:1px solid var(--rule);border-radius:4px;
+      padding:20px 24px;margin-bottom:48px;
+      columns:2;column-gap:32px;
+    }
+    nav.toc a{
+      display:block;font-size:13.5px;color:var(--ink);text-decoration:none;
+      padding:4px 0;break-inside:avoid;border-bottom:1px dotted transparent;
+    }
+    nav.toc a:hover{border-bottom-color:var(--ink-soft);}
+    nav.toc .n{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);margin-right:8px;}
+
+    section.cat{margin-bottom:52px;scroll-margin-top:20px;}
+    .cat-head{display:flex;align-items:baseline;gap:14px;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:18px;flex-wrap:wrap;}
+    .cat-num{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);}
+    h2{font-family:'Source Serif 4',serif;font-weight:600;font-size:23px;margin:0;flex:1;min-width:200px;}
+    .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;padding:3px 9px;border-radius:3px;white-space:nowrap;}
+    .tag.free{background:var(--free-bg);color:var(--free);}
+    .tag.paid{background:var(--paid-bg);color:var(--paid);}
+    .tag.mixed{background:var(--mixed-bg);color:var(--mixed);}
+    .cat-note{font-size:13.5px;color:var(--ink-soft);margin:-6px 0 16px;}
+
+    .items{border-top:1px solid var(--rule);}
+    .item{display:grid;grid-template-columns:230px 1fr;gap:20px;padding:13px 0;border-bottom:1px solid var(--rule);}
+    .item dt{font-weight:600;font-size:14px;color:var(--ink);}
+    .item .flag{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:10px;margin-left:7px;padding:1px 6px;border-radius:2px;vertical-align:middle;position:relative;top:-1px;}
+    .item .flag.paid{background:var(--paid-bg);color:var(--paid);}
+    .item dd{margin:0;font-size:13.5px;color:var(--ink-soft);}
+
+    @media (max-width:640px){
+      .item{grid-template-columns:1fr;gap:4px;}
+      nav.toc{columns:1;}
+      h1{font-size:32px;}
+    }
+
+    footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--ink);font-size:12.5px;color:var(--ink-soft);}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="eyebrow">Centers for Medicare & Medicaid Services · data reference</div>
+    <h1>The CMS data catalog</h1>
+    <p class="sub">Every category of data CMS publishes or discloses, from free downloadable files to fee-based, DUA-restricted patient-level claims.</p>
+    <div class="legend">
+      <span class="chip free"><span class="dot"></span>Free / public — no agreement</span>
+      <span class="chip mixed"><span class="dot"></span>Mixed — some tiers restricted</span>
+      <span class="chip paid"><span class="dot"></span>Restricted — DUA + fee required</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#i"><span class="n">I</span>Provider &amp; supplier data</a>
+    <a href="#ii"><span class="n">II</span>Open Payments (Sunshine Act)</a>
+    <a href="#iii"><span class="n">III</span>OIG exclusion data</a>
+    <a href="#iv"><span class="n">IV</span>Medicare Advantage &amp; Part D plan data</a>
+    <a href="#v"><span class="n">V</span>Medicare enrollment &amp; beneficiary data</a>
+    <a href="#vi"><span class="n">VI</span>Medicare claims data (restricted)</a>
+    <a href="#vii"><span class="n">VII</span>Medicaid &amp; CHIP data</a>
+    <a href="#viii"><span class="n">VIII</span>Marketplace / ACA data</a>
+    <a href="#ix"><span class="n">IX</span>Quality &amp; safety (Care Compare)</a>
+    <a href="#x"><span class="n">X</span>Financial &amp; cost report data</a>
+    <a href="#xi"><span class="n">XI</span>Pricing &amp; fee schedules</a>
+    <a href="#xii"><span class="n">XII</span>Program integrity / fraud</a>
+    <a href="#xiii"><span class="n">XIII</span>Innovation Center (CMMI)</a>
+    <a href="#xiv"><span class="n">XIV</span>Long-term care assessments</a>
+  </nav>
+
+  <section class="cat" id="i">
+    <div class="cat-head"><span class="cat-num">I.</span><h2>Provider &amp; supplier data</h2><span class="tag free">Free / public</span></div>
+    <div class="items">
+      <div class="item"><dt>NPI Registry (NPPES)</dt><dd>Full replacement file for every US provider with a National Provider Identifier — 7M+ records. Name, credential, taxonomy/specialty code, every practice address, phone, license numbers, active status. Updated weekly. The identity backbone every other dataset joins to.</dd></div>
+      <div class="item"><dt>PECOS enrollment</dt><dd>Which providers are actively enrolled in Medicare, under what provider type, at which locations, since when. Distinct from having an NPI — a provider can have one without being Medicare-enrolled.</dd></div>
+      <div class="item"><dt>Order &amp; Referring file</dt><dd>Every physician/practitioner eligible to order or refer services under Medicare, by NPI. Used for compliance verification.</dd></div>
+      <div class="item"><dt>Opt-Out Affidavits</dt><dd>Providers who've formally opted out of Medicare and bill patients directly. Updated monthly.</dd></div>
+      <div class="item"><dt>Medicare Revalidation List</dt><dd>Every enrolled provider's revalidation due date (required every 3–5 years). Shows deactivation risk.</dd></div>
+      <div class="item"><dt>Provider of Services (POS) file</dt><dd>Institutional detail for every Medicare-certified facility — hospitals, SNFs, home health, hospice, dialysis, rehab. Ownership type, bed size, teaching status, certification dates, services offered.</dd></div>
+      <div class="item"><dt>Facility ownership data</dt><dd>Direct and indirect ownership for Medicare-certified hospices, home health agencies, and nursing homes — mergers, acquisitions, changes of ownership since 2016. Updated quarterly.</dd></div>
+      <div class="item"><dt>Medicare utilization &amp; payment PUFs</dt><dd>Physician/practitioner data by provider, by geography, and by provider-and-service (HCPCS-level); inpatient/outpatient hospital data by DRG/APC; Part D prescriber data; DME by referring provider; home health, hospice, FQHC, and rural health clinic utilization. Annual, back to 2012–2013.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="ii">
+    <div class="cat-head"><span class="cat-num">II.</span><h2>Open Payments (Sunshine Act)</h2><span class="tag free">Free / public</span></div>
+    <p class="cat-note">Collected under the Physician Payments Sunshine Act, published annually on OpenPaymentsData.cms.gov — 16M+ records back to 2013.</p>
+    <div class="items">
+      <div class="item"><dt>General Payments</dt><dd>Payments from drug/device manufacturers to physicians and teaching hospitals — consulting fees, meals, travel, education. Company, physician, dollar amount, date, associated product.</dd></div>
+      <div class="item"><dt>Research Payments</dt><dd>Payments tied to formal, contracted research projects rather than general consulting relationships.</dd></div>
+      <div class="item"><dt>Ownership &amp; investment interests</dt><dd>Physicians and immediate family holding ownership or investment stakes in manufacturers or group purchasing organizations.</dd></div>
+      <div class="item"><dt>Contextual / program-year files</dt><dd>Year-over-year context and methodology notes; a separate file of disputed or removed records.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="iii">
+    <div class="cat-head"><span class="cat-num">III.</span><h2>OIG exclusion data</h2><span class="tag free">Free / public</span></div>
+    <p class="cat-note">Published by HHS's Office of Inspector General — technically separate from CMS but tightly linked.</p>
+    <div class="items">
+      <div class="item"><dt>LEIE</dt><dd>List of Excluded Individuals/Entities — everyone barred from Medicare, Medicaid, and other federal health programs. Exclusion type, legal basis, reinstatement status. Monthly CSV/pipe-delimited download.</dd></div>
+      <div class="item"><dt>SAM.gov debarment list</dt><dd>Federal government-wide debarment/exclusion list, cross-referenced against LEIE.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="iv">
+    <div class="cat-head"><span class="cat-num">IV.</span><h2>Medicare Advantage &amp; Part D plan data</h2><span class="tag free">Free / public</span></div>
+    <p class="cat-note">Structurally complete — every plan is legally required to report all of it. This is what powers products like Chapter.</p>
+    <div class="items">
+      <div class="item"><dt>Contract &amp; enrollment files</dt><dd>Monthly MA and PDP enrollment by contract, plan, state, county; special needs plan (SNP) enrollment; enrollment by age, sex, dual-eligibility, LIS status; plan crosswalk files tracking contract changes over time.</dd></div>
+      <div class="item"><dt>Plan Benefit Package (PBP) files</dt><dd>Annual per-contract-year benefit design — cost-sharing, covered services, prior authorization rules for every MA plan; Part D formulary files at the drug level; service area files; landscape files (premium, deductible, star rating by plan).</dd></div>
+      <div class="item"><dt>Star ratings</dt><dd>Part C and Part D star ratings by contract, including cut-point data, measure-level scores, and display measures.</dd></div>
+      <div class="item"><dt>Part C &amp; D performance data</dt><dd>HEDIS quality measures, CAHPS survey results, Health Outcomes Survey (HOS) data.</dd></div>
+      <div class="item"><dt>Medical Loss Ratio (MLR) reports</dt><dd>Annual MA/PDP filings showing the share of premium revenue spent on patient care vs. overhead/profit, by contract.</dd></div>
+      <div class="item"><dt>Rates &amp; risk data</dt><dd>County-level MA benchmark payment rates and summary-level risk adjustment data.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="v">
+    <div class="cat-head"><span class="cat-num">V.</span><h2>Medicare enrollment &amp; beneficiary data</h2><span class="tag free">Free / public — aggregate</span></div>
+    <div class="items">
+      <div class="item"><dt>Enrollment dashboard</dt><dd>Total Medicare enrollment counts by month, program type (A/B/C/D), and geography.</dd></div>
+      <div class="item"><dt>Dual-eligible enrollment</dt><dd>Counts of beneficiaries enrolled in both Medicare and Medicaid, by state, age, and benefit category.</dd></div>
+      <div class="item"><dt>Chronic conditions prevalence</dt><dd>Rates of chronic conditions among beneficiaries by geography and demographic group.</dd></div>
+      <div class="item"><dt>Geographic Variation PUF</dt><dd>Spending, utilization, and quality broken out by state, Hospital Referral Region (HRR), and Hospital Service Area (HSA) — the Dartmouth Atlas-style unit of analysis.</dd></div>
+      <div class="item"><dt>Medicare &amp; Medicaid Statistical Supplement</dt><dd>Annual reference volume of enrollment, utilization, and payment tables across every program CMS runs.</dd></div>
+      <div class="item"><dt>Medicare Current Beneficiary Survey (MCBS)</dt><dd>Longitudinal panel survey of beneficiaries — access to care, satisfaction, health status, out-of-pocket spending. Public-use versions available.</dd></div>
+      <div class="item"><dt>Market saturation data</dt><dd>Provider density relative to the Medicare population by state/county/CBSA and service type — built to reveal over- or under-supplied markets.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="vi">
+    <div class="cat-head"><span class="cat-num">VI.</span><h2>Medicare claims data</h2><span class="tag paid">Restricted — DUA + fee</span></div>
+    <p class="cat-note">Requires a Data Use Agreement and research application through ResDAC or the CCW Virtual Research Data Center.</p>
+    <div class="items">
+      <div class="item"><dt>Research Identifiable Files (RIF)<span class="flag paid">RIF</span></dt><dd>Patient-level, includes beneficiary identifiers. Separate RIFs for Inpatient, Outpatient, Carrier/Part B, SNF, Home Health, Hospice, and DME claims, plus the Part D Event (PDE) drug-claims file and the Master Beneficiary Summary File (enrollment, demographics, chronic conditions, cost/utilization — one row per beneficiary-year).</dd></div>
+      <div class="item"><dt>Limited Data Sets (LDS)<span class="flag paid">LDS</span></dt><dd>Same claim types as the RIFs, but dates shifted and geography suppressed — no direct identifiers, though still linkable. Lower fee, no Privacy Board review.</dd></div>
+      <div class="item"><dt>MA Encounter Data<span class="flag paid">RIF</span></dt><dd>Inpatient, SNF, home health, outpatient, professional, and DME encounter records for Medicare Advantage enrollees, hosted in the CCW.</dd></div>
+      <div class="item"><dt>Chronic Conditions Warehouse (CCW)</dt><dd>The research platform hosting all of the above, plus pre-derived chronic-condition flags for 27+ conditions per beneficiary.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="vii">
+    <div class="cat-head"><span class="cat-num">VII.</span><h2>Medicaid &amp; CHIP data</h2><span class="tag mixed">Mixed</span></div>
+    <div class="items">
+      <div class="item"><dt>T-MSIS<span class="flag paid">Restricted</span></dt><dd>Transformed Medicaid Statistical Information System — the most comprehensive Medicaid data collection, state-submitted. Eligibility/enrollment, inpatient, long-term care, other, pharmacy, and waiver claims, plus provider files. Access varies by state agreement.</dd></div>
+      <div class="item"><dt>Medicaid Drug Rebate Program data</dt><dd>National Average Drug Acquisition Cost (NADAC, weekly), Medicaid covered outpatient drug product files, rebate unit-type data. Free.</dd></div>
+      <div class="item"><dt>Medicaid/CHIP enrollment &amp; spending</dt><dd>Enrollment by state and month, expenditures by state and service category, Medicaid &amp; CHIP Scorecard metrics. Free.</dd></div>
+      <div class="item"><dt>State Medicaid provider enrollment</dt><dd>State-specific and far less standardized than the Medicare equivalents. Free but inconsistent.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="viii">
+    <div class="cat-head"><span class="cat-num">VIII.</span><h2>Marketplace / ACA data</h2><span class="tag free">Free / public</span></div>
+    <p class="cat-note">Published on data.cms.gov and data.healthcare.gov.</p>
+    <div class="items">
+      <div class="item"><dt>Marketplace Enrollment PUFs</dt><dd>Plan selections by state, county, metal level, age, and subsidy status.</dd></div>
+      <div class="item"><dt>Open Enrollment Period (OEP) PUFs</dt><dd>Consumer-level aggregate snapshots for each open enrollment period.</dd></div>
+      <div class="item"><dt>Plan Attributes PUF</dt><dd>Plan-level detail for every Qualified Health Plan — deductible, out-of-pocket max, network type.</dd></div>
+      <div class="item"><dt>MLR reports &amp; rate review data</dt><dd>Marketplace medical loss ratio filings; proposed and approved premium rate changes by issuer.</dd></div>
+      <div class="item"><dt>APTC / CSR data</dt><dd>Advance Premium Tax Credit and Cost-Sharing Reduction subsidy data, plus state-level marketplace performance metrics.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="ix">
+    <div class="cat-head"><span class="cat-num">IX.</span><h2>Quality &amp; safety data (Care Compare)</h2><span class="tag free">Free / public</span></div>
+    <div class="items">
+      <div class="item"><dt>Hospital Compare</dt><dd>HCAHPS patient-experience scores, readmission rates, mortality rates, safety indicators, timely/effective care, payment and value-of-care measures.</dd></div>
+      <div class="item"><dt>Nursing Home Compare</dt><dd>Staffing levels (via Payroll-Based Journal data), health inspection results, quality measures, penalty history, five-star ratings.</dd></div>
+      <div class="item"><dt>Home Health &amp; Hospice Compare</dt><dd>Quality measures and HHCAHPS patient-experience scores for home health and hospice.</dd></div>
+      <div class="item"><dt>Dialysis, IRF, LTCH, ASC, SNF, FQHC Compare</dt><dd>Facility-type-specific quality measures and outcomes for each of these Medicare-certified provider types.</dd></div>
+      <div class="item"><dt>Physician Compare / Provider Data Catalog</dt><dd>Clinician-level quality measures, specialty, group affiliations, hospital privileges, languages spoken, telehealth availability.</dd></div>
+      <div class="item"><dt>Payroll-Based Journal (PBJ)</dt><dd>Nursing home daily staffing data submitted by facilities, downloadable quarterly.</dd></div>
+      <div class="item"><dt>CAHPS &amp; HAI data</dt><dd>Aggregated patient-experience survey scores across care settings; healthcare-associated infection rates via NHSN, published through CMS quality reporting.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="x">
+    <div class="cat-head"><span class="cat-num">X.</span><h2>Financial &amp; cost report data</h2><span class="tag free">Free / public</span></div>
+    <p class="cat-note">This is the HCRIS universe — the foundation of Clarivant.</p>
+    <div class="items">
+      <div class="item"><dt>Hospital cost reports (CMS-2552)</dt><dd>Facility-level financial and statistical data — costs, charges, revenues, utilization, FTE counts — back to the 1990s. One of the richest public sources for hospital-level financial analysis.</dd></div>
+      <div class="item"><dt>SNF, home health, hospice, renal, FQHC, RHC cost reports</dt><dd>The same CMS-2540-style cost report structure applied to each of these facility types.</dd></div>
+      <div class="item"><dt>Medicare Trust Fund financial reports</dt><dd>Annual actuarial reports on the financial status of Part A and Part B.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="xi">
+    <div class="cat-head"><span class="cat-num">XI.</span><h2>Pricing &amp; fee schedule data</h2><span class="tag free">Free / public</span></div>
+    <div class="items">
+      <div class="item"><dt>Physician Fee Schedule (PFS)</dt><dd>Annual HCPCS/CPT-level national and locality payment rates.</dd></div>
+      <div class="item"><dt>OPPS Addendum B</dt><dd>Hospital outpatient APC payment rates and status indicators.</dd></div>
+      <div class="item"><dt>IPPS Impact Files</dt><dd>DRG weights and hospital-level inpatient payment calculations.</dd></div>
+      <div class="item"><dt>ASC, DME, Clinical Lab, Ambulance fee schedules</dt><dd>Setting-specific payment rates by HCPCS code and, for DME, by region.</dd></div>
+      <div class="item"><dt>Part B ASP drug pricing</dt><dd>Quarterly Average Sales Price payment limits for Part B–covered drugs.</dd></div>
+      <div class="item"><dt>Part D bid &amp; subsidy amounts</dt><dd>National average bid amount and low-income premium subsidy figures, published annually.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="xii">
+    <div class="cat-head"><span class="cat-num">XII.</span><h2>Program integrity / fraud data</h2><span class="tag free">Free / public — mostly aggregate</span></div>
+    <div class="items">
+      <div class="item"><dt>CERT / PERM improper-payment estimates</dt><dd>Estimated improper payment rates across Medicare FFS and Medicaid, with error-type breakdowns (documentation, medical necessity, coding).</dd></div>
+      <div class="item"><dt>Nursing home inspection &amp; enforcement data</dt><dd>Full survey records for every certified nursing home — deficiency citations, severity/scope ratings, complaint outcomes, civil monetary penalties.</dd></div>
+      <div class="item"><dt>Self-Referral Disclosure Protocol (SRDP) settlements</dt><dd>Some voluntary Stark Law self-disclosures and settlements made public.</dd></div>
+      <div class="item"><dt>Corporate Integrity Agreement monitoring</dt><dd>OIG-published monitoring reports for organizations under integrity agreements.</dd></div>
+      <div class="item"><dt>RAC / ZPIC-UPIC activity reports</dt><dd>Aggregated overpayment-recovery and zone program-integrity contractor activity — summary level, not case level.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="xiii">
+    <div class="cat-head"><span class="cat-num">XIII.</span><h2>Innovation Center (CMMI) data</h2><span class="tag free">Free / public</span></div>
+    <div class="items">
+      <div class="item"><dt>Model participation lists</dt><dd>Provider/organization-level participant rosters for each active or concluded model — ACO REACH, MSSP, BPCI, Primary Care First, and others.</dd></div>
+      <div class="item"><dt>MSSP ACO performance PUFs</dt><dd>ACO-level assigned beneficiary counts, benchmark and actual expenditures, shared savings or losses earned, plus participant provider lists per ACO.</dd></div>
+    </div>
+  </section>
+
+  <section class="cat" id="xiv">
+    <div class="cat-head"><span class="cat-num">XIV.</span><h2>Long-term care assessment data</h2><span class="tag paid">Restricted — DUA + fee</span></div>
+    <div class="items">
+      <div class="item"><dt>Minimum Data Set (MDS)<span class="flag paid">LDS/RIF</span></dt><dd>Resident-level clinical assessments for every nursing home resident. Public aggregate reports exist (see Care Compare); resident-level detail is restricted.</dd></div>
+      <div class="item"><dt>OASIS<span class="flag paid">Restricted</span></dt><dd>Outcome and Assessment Information Set — patient-level home health assessments.</dd></div>
+      <div class="item"><dt>IRF-PAI<span class="flag paid">Restricted</span></dt><dd>Inpatient Rehabilitation Facility Patient Assessment Instrument — patient-level rehab assessments.</dd></div>
+      <div class="item"><dt>LTCH CARE Data Set<span class="flag paid">Restricted</span></dt><dd>Long-term care hospital patient assessments.</dd></div>
+    </div>
+  </section>
+
+  <footer>
+    Access tiers in one line: freely public — NPI/NPPES, Open Payments, Medicare utilization PUFs, Care Compare, HCRIS, fee schedules, LEIE, MA/Part D plan data, Marketplace data, MSSP performance. Restricted (DUA + fee, via ResDAC or the CCW/VRDC) — Medicare claims RIFs and LDS files, T-MSIS, MDS, OASIS, IRF-PAI, encounter data.
+  </footer>
+
+</div>
+</body>
+</html>
