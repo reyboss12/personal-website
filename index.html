@@ -16,14 +16,46 @@
 
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 
+  <script>
+    (function () {
+      var saved = localStorage.getItem('theme');
+      var theme = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+
   <style>
-    :root {
+    :root,
+    :root[data-theme="dark"] {
       --bg-light: #12539e;
       --bg-mid: #00356b;
       --bg-dark: #001f3f;
       --ink: #ffffff;
-      --muted: #ffffff;
-      --accent: #ffffff;
+      --muted: #a9c2df;
+      --link: #9cc9ff;
+      --node-rgb: 130, 196, 255;
+      --pulse-rgb: 205, 235, 255;
+      --spark-rgb: 255, 255, 255;
+      --vignette-strong: rgba(0, 10, 25, 0.55);
+      --vignette-soft: rgba(0, 10, 25, 0.15);
+      --toggle-hover: rgba(255, 255, 255, 0.1);
+      color-scheme: dark;
+    }
+
+    :root[data-theme="light"] {
+      --bg-light: #eef4fb;
+      --bg-mid: #dde9f5;
+      --bg-dark: #c9dbec;
+      --ink: #16283f;
+      --muted: #56657c;
+      --link: #1d5fa8;
+      --node-rgb: 47, 92, 143;
+      --pulse-rgb: 20, 70, 130;
+      --spark-rgb: 12, 44, 82;
+      --vignette-strong: rgba(255, 255, 255, 0.4);
+      --vignette-soft: rgba(255, 255, 255, 0.08);
+      --toggle-hover: rgba(20, 40, 70, 0.08);
+      color-scheme: light;
     }
 
     * {
@@ -47,6 +79,7 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
     }
 
     #neural-bg {
@@ -63,14 +96,81 @@
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(ellipse at 50% 45%, rgba(0, 10, 25, 0.55) 0%, rgba(0, 10, 25, 0.15) 45%, transparent 70%);
+      background: radial-gradient(ellipse at 50% 45%, var(--vignette-strong) 0%, var(--vignette-soft) 45%, transparent 70%);
     }
+
+    header.site-header {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.5rem;
+      z-index: 3;
+    }
+
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .theme-toggle:hover,
+    .theme-toggle:focus-visible {
+      background: var(--toggle-hover);
+    }
+
+    .theme-toggle svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .theme-toggle .icon-sun { display: none; }
+    .theme-toggle .icon-moon { display: block; }
+    :root[data-theme="light"] .theme-toggle .icon-sun { display: block; }
+    :root[data-theme="light"] .theme-toggle .icon-moon { display: none; }
 
     main {
       position: relative;
       z-index: 2;
-      text-align: center;
-      max-width: 28rem;
+      max-width: 40rem;
+      width: 100%;
+    }
+
+    .intro {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2.75rem;
+      flex-wrap: wrap;
+    }
+
+    .intro-text {
+      flex: 1 1 260px;
+      min-width: 240px;
+      text-align: left;
+    }
+
+    .intro-photo {
+      flex: 0 0 auto;
+      margin: 0 auto;
+    }
+
+    .intro-photo img {
+      display: block;
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(var(--node-rgb), 0.35);
+      box-shadow: 0 12px 32px rgba(0, 10, 30, 0.35);
     }
 
     h1 {
@@ -82,7 +182,7 @@
     }
 
     p.subtitle {
-      margin: 0.6rem 0 2.25rem;
+      margin: 0.6rem 0 1.75rem;
       font-size: 1.05rem;
       color: var(--muted);
       letter-spacing: 0.01em;
@@ -91,7 +191,7 @@
     .links {
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 1.75rem;
     }
 
@@ -99,7 +199,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      color: var(--ink);
+      color: var(--link);
       text-decoration: none;
       font-size: 0.95rem;
       letter-spacing: 0.02em;
@@ -110,7 +210,7 @@
 
     .links a:hover,
     .links a:focus-visible {
-      border-color: var(--accent);
+      border-color: var(--link);
     }
 
     .links svg {
@@ -118,24 +218,53 @@
       height: 16px;
       fill: currentColor;
     }
+
+    @media (max-width: 520px) {
+      .intro {
+        justify-content: center;
+        text-align: center;
+      }
+      .intro-text {
+        text-align: center;
+      }
+      .links {
+        justify-content: center;
+      }
+    }
   </style>
 </head>
 <body>
   <canvas id="neural-bg" aria-hidden="true"></canvas>
   <div class="vignette" aria-hidden="true"></div>
-  <main>
-    <h1>Reyhan Haider</h1>
-    <p class="subtitle">Student at Yale</p>
 
-    <div class="links">
-      <a href="https://www.linkedin.com/in/reyhan-haider-906652240/" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.15 1.45-2.15 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.27 2.38 4.27 5.47v6.27zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
-        LinkedIn
-      </a>
-      <a href="https://x.com/rsh_257" target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7.1l-5.5-7.2L4.4 22H1.3l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.9L7.4 4H5.4l12.3 16z"/></svg>
-        Twitter
-      </a>
+  <header class="site-header">
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a1 1 0 0 1-1-1V2a1 1 0 1 1 2 0v1.5a1 1 0 0 1-1 1zm0 15a1 1 0 0 1 1 1V22a1 1 0 1 1-2 0v-1.5a1 1 0 0 1 1-1zm7.5-7.5a1 1 0 0 1 1-1H22a1 1 0 1 1 0 2h-1.5a1 1 0 0 1-1-1zm-15 0a1 1 0 0 1 1 1H4a1 1 0 1 1 0-2h1.5a1 1 0 0 1 1 1zm12.02-6.02a1 1 0 0 1 0-1.41l1.06-1.06a1 1 0 1 1 1.41 1.41L18 5.48a1 1 0 0 1-1.41 0zM6.34 18.66a1 1 0 0 1 0-1.41l1.06-1.06a1 1 0 1 1 1.41 1.41L7.75 18.66a1 1 0 0 1-1.41 0zm11.32 0a1 1 0 0 1-1.41 0l-1.06-1.06a1 1 0 1 1 1.41-1.41l1.06 1.06a1 1 0 0 1 0 1.41zM6.34 5.34a1 1 0 0 1 1.41 0l1.06 1.06a1 1 0 1 1-1.41 1.41L6.34 6.75a1 1 0 0 1 0-1.41zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.9a8.5 8.5 0 0 1-10.6-10.6 1 1 0 0 0-1.3-1.3A10.5 10.5 0 1 0 22 16.2a1 1 0 0 0-1.3-1.3z"/></svg>
+    </button>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="intro-text">
+        <h1>Reyhan Haider</h1>
+        <p class="subtitle">Student at Yale</p>
+
+        <div class="links">
+          <a href="https://www.linkedin.com/in/reyhan-haider-906652240/" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.15 1.45-2.15 2.94v5.67H9.34V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.61 0 4.27 2.38 4.27 5.47v6.27zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://x.com/rsh_257" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7.1l-5.5-7.2L4.4 22H1.3l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.9L7.4 4H5.4l12.3 16z"/></svg>
+            Twitter
+          </a>
+        </div>
+      </div>
+
+      <div class="intro-photo">
+        <img src="profile.jpg" alt="Reyhan Haider" width="168" height="168" />
+      </div>
     </div>
   </main>
 
@@ -144,14 +273,23 @@
       const canvas = document.getElementById('neural-bg');
       const ctx = canvas.getContext('2d');
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const root = document.documentElement;
 
-      const NODE_RGB = '130, 196, 255';
-      const PULSE_RGB = '205, 235, 255';
       const K_NEAREST = 3;
       const FIRE_DECAY = 0.965;
       const PROPAGATE_PROB = 0.16;
       const FIRE_COOLDOWN_MS = 260;
 
+      function readColors() {
+        const style = getComputedStyle(root);
+        return {
+          node: style.getPropertyValue('--node-rgb').trim(),
+          pulse: style.getPropertyValue('--pulse-rgb').trim(),
+          spark: style.getPropertyValue('--spark-rgb').trim(),
+        };
+      }
+
+      let colors = readColors();
       let width = 0, height = 0, dpr = 1;
       let nodes = [];
       let edges = [];
@@ -283,7 +421,7 @@
           const bendAmt = Math.min(dist * 0.16, 10) * e.bend;
           const cx = (na.x + nb.x) / 2 - (dy / dist) * bendAmt;
           const cy = (na.y + nb.y) / 2 + (dx / dist) * bendAmt;
-          ctx.strokeStyle = `rgba(${NODE_RGB}, ${0.05 + glow * 0.35})`;
+          ctx.strokeStyle = `rgba(${colors.node}, ${0.05 + glow * 0.35})`;
           ctx.beginPath();
           ctx.moveTo(na.x, na.y);
           ctx.quadraticCurveTo(cx, cy, nb.x, nb.y);
@@ -298,15 +436,15 @@
           const fade = Math.sin(Math.PI * Math.min(pulse.t * 1.15, 1));
 
           const grad = ctx.createRadialGradient(x, y, 0, x, y, 9);
-          grad.addColorStop(0, `rgba(${PULSE_RGB}, ${0.8 * fade})`);
-          grad.addColorStop(1, `rgba(${PULSE_RGB}, 0)`);
+          grad.addColorStop(0, `rgba(${colors.pulse}, ${0.8 * fade})`);
+          grad.addColorStop(1, `rgba(${colors.pulse}, 0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(x, y, 9, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.beginPath();
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.9 * fade})`;
+          ctx.fillStyle = `rgba(${colors.spark}, ${0.9 * fade})`;
           ctx.arc(x, y, 1.4, 0, Math.PI * 2);
           ctx.fill();
         }
@@ -316,7 +454,7 @@
           const radius = n.r + n.fire * 1.6;
 
           ctx.lineWidth = 0.6;
-          ctx.strokeStyle = `rgba(${NODE_RGB}, ${0.12 + n.fire * 0.3})`;
+          ctx.strokeStyle = `rgba(${colors.node}, ${0.12 + n.fire * 0.3})`;
           for (const sp of n.spikes) {
             const ex = n.x + Math.cos(sp.angle) * (radius + sp.len);
             const ey = n.y + Math.sin(sp.angle) * (radius + sp.len);
@@ -327,13 +465,13 @@
           }
 
           if (n.fire > 0.06) {
-            ctx.shadowColor = `rgba(${NODE_RGB}, ${Math.min(n.fire, 1)})`;
+            ctx.shadowColor = `rgba(${colors.node}, ${Math.min(n.fire, 1)})`;
             ctx.shadowBlur = 4 + n.fire * 16;
           } else {
             ctx.shadowBlur = 0;
           }
           ctx.beginPath();
-          ctx.fillStyle = `rgba(${NODE_RGB}, ${alpha})`;
+          ctx.fillStyle = `rgba(${colors.node}, ${alpha})`;
           ctx.arc(n.x, n.y, radius, 0, Math.PI * 2);
           ctx.fill();
         }
@@ -356,6 +494,15 @@
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(resize, 150);
+      });
+
+      const themeToggle = document.getElementById('theme-toggle');
+      themeToggle.addEventListener('click', () => {
+        const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+        colors = readColors();
+        if (reduceMotion) draw();
       });
 
       resize();
