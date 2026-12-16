@@ -276,8 +276,9 @@
   .gate-legal strong { color: var(--text-secondary); }
 
   [hidden]{display:none!important}
-  table.candidates{width:100%;min-width:1000px}
-  table.candidates th:nth-child(1){width:190px}table.candidates th:nth-child(2){width:140px}table.candidates th:nth-child(3){width:300px}table.candidates th:nth-child(4){width:155px}
+  table.candidates{width:100%;min-width:1030px}
+  table.candidates th:nth-child(1){width:165px}table.candidates th:nth-child(2){width:130px}table.candidates th:nth-child(3){width:225px}table.candidates th:nth-child(4){width:205px}table.candidates th:nth-child(5){width:152px}
+  .contact a{display:block;margin-bottom:4px;font-size:13.5px;color:var(--teal-500)}.contact .loc{margin-top:0}
   .loc{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:var(--text-muted)}
   .count{font-size:13px;font-weight:500;color:var(--text-muted)}
   .mbi{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.35;padding:4px 9px;border-radius:8px}
@@ -325,7 +326,7 @@ async function get(n){const r=await fetch('data/'+n);if(!r.ok)throw new Error('n
 $('gate-form').addEventListener('submit',async e=>{
   e.preventDefault(); const er=$('gate-error'),btn=$('gate-submit'); er.style.display='none';btn.disabled=true;btn.textContent='Unlocking…';
   try{
-    const buf=await get("3e76f597382ce8ae6bee.bin"), k=await derive($('gate-input').value.trim());
+    const buf=await get("8f678c777a51d9165071.bin"), k=await derive($('gate-input').value.trim());
     let pt; try{pt=await open(k,buf)}catch(x){throw new Error('code')}
     key=k; ls.set(KEY,link); render(JSON.parse(new TextDecoder().decode(pt))); document.body.classList.remove('locked');
   }catch(x){er.textContent=x.message==='code'?'Incorrect code. Try again.':'Could not load the page data. Check your connection and try again.';er.style.display='block'}
@@ -348,18 +349,19 @@ function render(d){
     const set=v=>{c.classList.toggle('collapsed',v);h.setAttribute('aria-expanded',!v)};set(false);
     const tg=()=>set(!c.classList.contains('collapsed'));h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
     const s=el('div','table-scroll'),t=el('table','candidates'),hd=el('thead'),hr=el('tr'),b=el('tbody');
-    ['Name','IRS MBI','Latest role','Resume','Notes'].forEach(x=>hr.append(el('th',null,x)));hd.append(hr);
+    ['Name','IRS MBI','Latest role','Contact','Resume','Notes'].forEach(x=>hr.append(el('th',null,x)));hd.append(hr);
     g.rows.forEach((r,i)=>{
       const tr=el('tr'),n=el('td','name',(i+1)+'. '+r.n);n.dataset.l='';if(r.l)n.append(el('span','loc',r.l));
       const m=el('td');m.append(el('span','mbi '+(/^Likely/.test(r.m)?'likely':'listed'),r.m));
       const ro=el('td','title',r.r);if(r.w)ro.append(el('span','loc',r.w));
+      const ct=el('td','contact');if(r.c)r.c.forEach(([x,u])=>{const k=el('a',null,x);k.href=u;if(/^http/.test(u)){k.target='_blank';k.rel='noopener noreferrer'}ct.append(k)});else ct.append(el('span','loc','Message through Indeed'));
       const l=el('td'),a=el('a','resume-link',r.f?'View resume →':'View on Indeed →');
       if(r.f){a.href='#';a.onclick=e=>{e.preventDefault();pdf(a,r)}}else{a.href=r.u;a.target='_blank';a.rel='noopener noreferrer'}
       l.append(a);
       const nt=el('td','notes-cell'),ta=el('textarea','notes-textarea'),st=el('span','notes-status'),nk='rb_note_'+r.i;
       ta.placeholder='Add a note…';ta.setAttribute('aria-label','Note for '+r.n);ta.value=ls.get(nk)||'';
       let tm;ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{st.textContent=ls.set(nk,ta.value)?'Saved in this browser':'Could not save in this browser'},400)};
-      nt.append(ta,st);tr.append(n,m,ro,l,nt);b.append(tr);
+      nt.append(ta,st);tr.append(n,m,ro,ct,l,nt);b.append(tr);
     });
     t.append(hd,b);s.append(t);c.append(h,s);root.append(c);
   }
