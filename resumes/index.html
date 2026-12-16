@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Private page</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy-900: #0a1730;
+    --slate-500: #5c6b85;
+    --slate-300: #b6bfcf;
+    --slate-200: #dde2eb;
+    --slate-100: #eef1f6;
+    --slate-50:  #f7f9fc;
+    --white: #ffffff;
+    --teal-500: #c2410c;
+    --teal-400: #a8380a;
+    --bg: var(--white);
+    --bg-alt: var(--slate-50);
+    --text-primary: #101a2e;
+    --text-secondary: #4a5670;
+    --text-muted: #64708c;
+    --border: var(--slate-200);
+    --font-head: "Sora", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --radius-md: 14px;
+    --shadow-sm: 0 1px 2px rgba(10, 23, 48, 0.06), 0 1px 1px rgba(10, 23, 48, 0.04);
+    --shadow-md: 0 8px 24px rgba(10, 23, 48, 0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1526;
+      --bg-alt: #0a1120;
+      --text-primary: #eef1f6;
+      --text-secondary: #aab4c8;
+      --text-muted: #7e8aa3;
+      --border: #223050;
+      --slate-100: #16223e;
+      --slate-200: #28365a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--bg-alt);
+    color: var(--text-primary);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 80px; }
+  .banner {
+    background: var(--navy-900);
+    color: #fff;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-align: center;
+  }
+  header.page-head { margin: 36px 0 28px; }
+  header.page-head h1 {
+    font-family: var(--font-head);
+    font-size: 30px;
+    margin: 0 0 6px;
+  }
+  header.page-head p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 15px;
+  }
+  .search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  #search {
+    flex: 1 1 260px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font-body);
+  }
+  .count-pill {
+    align-self: center;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .category {
+    margin-bottom: 34px;
+  }
+  .category h2 {
+    font-family: var(--font-head);
+    font-size: 18px;
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--teal-500);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .category h2:focus-visible { outline: 2px solid var(--teal-500); outline-offset: 3px; }
+  .category h2 .chevron {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: transform 150ms ease;
+    display: inline-block;
+  }
+  .category.collapsed h2 { margin-bottom: 0; }
+  .category.collapsed h2 .chevron { transform: rotate(-90deg); }
+  .category.collapsed .table-scroll { display: none; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  thead th {
+    text-align: left;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding: 12px 16px;
+    background: var(--slate-100);
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+  tbody td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14.5px;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--slate-100); }
+  .name { font-weight: 600; }
+  .title { color: var(--text-secondary); }
+  .resume-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--teal-500);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .resume-link:hover { color: var(--teal-400); text-decoration: underline; }
+  .table-scroll { overflow-x: auto; border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+  .table-scroll table { box-shadow: none; border-radius: 0; }
+  table.candidates { table-layout: fixed; width: 1040px; }
+  table.candidates col.col-name { width: 170px; }
+  table.candidates col.col-position { width: 100px; }
+  table.candidates col.col-title { width: 190px; }
+  table.candidates col.col-resume { width: 140px; }
+  table.candidates col.col-notes { width: 440px; }
+  .notes-cell { padding: 10px 12px !important; }
+  .notes-textarea {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-alt);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    line-height: 1.4;
+    padding: 8px 10px;
+  }
+  .notes-textarea:focus { outline: 2px solid var(--teal-500); outline-offset: 1px; }
+  .notes-status {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-muted);
+    min-height: 14px;
+  }
+  .notes-status.error { color: var(--teal-500); }
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 40px 0;
+    display: none;
+  }
+  footer.page-foot {
+    margin-top: 40px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+  body.locked .banner,
+  body.locked .wrap { display: none; }
+  #gate {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  body.locked #gate { display: flex; }
+  .gate-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+    padding: 32px 28px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+  }
+  .gate-card h1 {
+    font-family: var(--font-head);
+    font-size: 20px;
+    margin: 0 0 6px;
+  }
+  .gate-card p {
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    margin: 0 0 18px;
+  }
+  #gate-input {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-family: var(--font-body);
+    text-align: center;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+  #gate-submit {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--teal-500);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: var(--font-body);
+  }
+  #gate-submit:hover { background: var(--teal-400); }
+  #gate-error {
+    color: var(--teal-500);
+    font-size: 12.5px;
+    margin-top: 10px;
+    display: none;
+  }
+  .gate-legal {
+    text-align: left;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-muted);
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0 0 18px;
+  }
+  .gate-legal strong { color: var(--text-secondary); }
+
+  [hidden]{display:none!important}
+  table.candidates{width:100%;min-width:1000px}
+  table.candidates th:nth-child(1){width:190px}table.candidates th:nth-child(2){width:140px}table.candidates th:nth-child(3){width:300px}table.candidates th:nth-child(4){width:155px}
+  .loc{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:var(--text-muted)}
+  .count{font-size:13px;font-weight:500;color:var(--text-muted)}
+  .mbi{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.35;padding:4px 9px;border-radius:8px}
+  .mbi.listed{background:#dcf3e4;color:#14532d}.mbi.likely{background:#fdebc8;color:#713f12}
+  #gate-submit:disabled{opacity:.7;cursor:wait}
+  @media(max-width:700px){.wrap{padding:24px 14px 60px}table.candidates,table.candidates tbody,table.candidates tr,table.candidates td{display:block;min-width:0;width:100%}table.candidates thead{display:none}table.candidates tr{padding:12px 4px;border-bottom:1px solid var(--border)}table.candidates td{border:0;padding:5px 12px}}
+  @media(prefers-color-scheme:dark){:root{--teal-500:#f08a5d;--teal-400:#f5a683}#gate-submit{color:#1a0f08}.mbi.listed{background:#14382a;color:#a7e8c1}.mbi.likely{background:#423010;color:#f6d896}}
+</style>
+</head>
+<body class="locked">
+<div id="gate"><div class="gate-card">
+  <h1>Private page</h1>
+  <p>Enter the access code to continue.</p>
+  <p class="gate-legal"><strong>Authorized users only.</strong> Do not share or distribute anything on this page without permission.</p>
+  <p id="gate-nolink" hidden>Open this page once with the full private link on this device. After that, the access code is enough.</p>
+  <form id="gate-form" autocomplete="off">
+    <input type="password" id="gate-input" placeholder="Access code" inputmode="numeric" aria-label="Access code" required>
+    <button type="submit" id="gate-submit">Unlock</button>
+    <p id="gate-error" role="alert"></p>
+  </form>
+</div></div>
+<div class="banner" id="banner"></div>
+<div class="wrap">
+  <header class="page-head"><h1 id="h"></h1><p id="sub"></p></header>
+  <div class="search-row"><input type="text" id="search" placeholder="Search by name, role, or MBI status…" aria-label="Search candidates"><span class="count-pill" id="count-pill"></span></div>
+  <div id="cats"></div>
+  <p class="empty-state" id="empty-state">No candidates match your search.</p>
+  <footer class="page-foot" id="foot"></footer>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id), KEY='rb_link', S=Uint8Array, te=new TextEncoder();
+const un=s=>S.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+let mem={}; const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){mem[k]=v;return false}}};
+const fromHash=()=>(/(?:^#|&)k=([\w-]{43})/.exec(location.hash)||[])[1];
+let link=fromHash()||ls.get(KEY), key;
+function needLink(){const m=!link;$('gate-nolink').hidden=!m;$('gate-form').hidden=m}
+needLink(); addEventListener('hashchange',()=>{link=fromHash()||link;needLink()});
+async function derive(code){
+  const b=await crypto.subtle.importKey('raw',te.encode(code+':'+link),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un("VRe4YS7q0FbVUyT7ppJgjw=="),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+const open=(k,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12));
+async function get(n){const r=await fetch('data/'+n);if(!r.ok)throw new Error('net');return r.arrayBuffer()}
+$('gate-form').addEventListener('submit',async e=>{
+  e.preventDefault(); const er=$('gate-error'),btn=$('gate-submit'); er.style.display='none';btn.disabled=true;btn.textContent='Unlocking…';
+  try{
+    const buf=await get("3e76f597382ce8ae6bee.bin"), k=await derive($('gate-input').value.trim());
+    let pt; try{pt=await open(k,buf)}catch(x){throw new Error('code')}
+    key=k; ls.set(KEY,link); render(JSON.parse(new TextDecoder().decode(pt))); document.body.classList.remove('locked');
+  }catch(x){er.textContent=x.message==='code'?'Incorrect code. Try again.':'Could not load the page data. Check your connection and try again.';er.style.display='block'}
+  btn.disabled=false;btn.textContent='Unlock';$('gate-input').value='';
+});
+function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
+async function pdf(a,r){
+  const w=window.open('','_blank'); if(w)w.document.write('<title>Opening resume…</title><p style="font:16px sans-serif;padding:24px">Opening resume…</p>');
+  const t=a.textContent;a.textContent='Opening…';
+  try{const u=URL.createObjectURL(new Blob([await open(key,await get(r.f))],{type:'application/pdf'}));
+    if(w)w.location=u;else location.href=u; a.textContent=t;
+  }catch(e){if(w)w.close();a.textContent='Could not open. Retry';}
+}
+function render(d){
+  document.title=d.title; $('h').textContent=d.title; $('sub').textContent=d.sub; $('banner').textContent=d.banner; $('foot').textContent=d.foot;
+  const root=$('cats'); root.textContent='';
+  for(const g of d.groups){
+    const c=el('div','category'),h=el('h2',null,g.name+' ');h.append(el('span','count','('+g.rows.length+')'),el('span','chevron','▾'));
+    h.tabIndex=0;h.setAttribute('role','button');
+    const set=v=>{c.classList.toggle('collapsed',v);h.setAttribute('aria-expanded',!v)};set(false);
+    const tg=()=>set(!c.classList.contains('collapsed'));h.onclick=tg;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};
+    const s=el('div','table-scroll'),t=el('table','candidates'),hd=el('thead'),hr=el('tr'),b=el('tbody');
+    ['Name','IRS MBI','Latest role','Resume','Notes'].forEach(x=>hr.append(el('th',null,x)));hd.append(hr);
+    g.rows.forEach((r,i)=>{
+      const tr=el('tr'),n=el('td','name',(i+1)+'. '+r.n);n.dataset.l='';if(r.l)n.append(el('span','loc',r.l));
+      const m=el('td');m.append(el('span','mbi '+(/^Likely/.test(r.m)?'likely':'listed'),r.m));
+      const ro=el('td','title',r.r);if(r.w)ro.append(el('span','loc',r.w));
+      const l=el('td'),a=el('a','resume-link',r.f?'View resume →':'View on Indeed →');
+      if(r.f){a.href='#';a.onclick=e=>{e.preventDefault();pdf(a,r)}}else{a.href=r.u;a.target='_blank';a.rel='noopener noreferrer'}
+      l.append(a);
+      const nt=el('td','notes-cell'),ta=el('textarea','notes-textarea'),st=el('span','notes-status'),nk='rb_note_'+r.i;
+      ta.placeholder='Add a note…';ta.setAttribute('aria-label','Note for '+r.n);ta.value=ls.get(nk)||'';
+      let tm;ta.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{st.textContent=ls.set(nk,ta.value)?'Saved in this browser':'Could not save in this browser'},400)};
+      nt.append(ta,st);tr.append(n,m,ro,l,nt);b.append(tr);
+    });
+    t.append(hd,b);s.append(t);c.append(h,s);root.append(c);
+  }
+  const rows=[...root.querySelectorAll('tbody tr')],q=$('search');
+  const up=()=>{const v=q.value.trim().toLowerCase();let k=0;rows.forEach(r=>{const ok=(r.textContent+' '+r.querySelector('textarea').value).toLowerCase().includes(v);r.style.display=ok?'':'none';k+=ok});
+    root.querySelectorAll('.category').forEach(c=>c.style.display=[...c.querySelectorAll('tbody tr')].some(r=>r.style.display!=='none')?'':'none');
+    $('count-pill').textContent=k+' of '+rows.length+' candidates';$('empty-state').style.display=k?'none':'block'};
+  q.oninput=up;up();
+}
+})();
+</script>
+</body>
+</html>
