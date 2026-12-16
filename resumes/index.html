@@ -322,7 +322,7 @@ const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 async function viaLink(code){
   const b=await crypto.subtle.importKey('raw',te.encode(code+':'+link),'PBKDF2',false,['deriveKey']);
   const w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un("VRe4YS7q0FbVUyT7ppJgjw=="),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);
-  return new S(await open(w,un("vf/NskMseND3ALSgo7jdQnXPiyIBOoNX3lULIZz/tX2W1p6ejqhRzuCXijaPEUbZ3lH4MArOAnjqNYCU")));
+  return new S(await open(w,un("0MSxKxJVDdqbQhKjqy/IXB30P4eKvMdgW3uJyA1At1w2cun0y4zupHZELE8rtlnOgda+sc95Kq5MYCrz")));
 }
 async function viaServer(code){
   let r; try{r=await fetch(API,{method:'POST',body:code})}catch(e){throw fail(MSG.off)}
@@ -330,7 +330,7 @@ async function viaServer(code){
   return un((await r.json()).k);
 }
 async function show(raw){
-  const k=await imp(raw), pt=await open(k,await get("0383ecc9bc8ec0610280.bin")); key=k;
+  const k=await imp(raw), pt=await open(k,await get("2c8afff64ee9eab216f0.bin")); key=k;
   render(JSON.parse(new TextDecoder().decode(pt))); document.body.classList.remove('locked');
 }
 const open=(k,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12));
