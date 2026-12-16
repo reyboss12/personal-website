@@ -317,7 +317,7 @@ let link=fromHash()||ls.get(KEY), key;
 addEventListener('hashchange',()=>{link=fromHash()||link});
 const API='https://reyhan-page-unlock.vercel.app/api/unlock', SK='rb_session';
 const fail=m=>Object.assign(new Error(m),{show:m});
-const MSG={code:'Incorrect code. Try again.',busy:'Too many tries. Wait 10 minutes and try again.',off:'Unlocking is not available right now. Try again later.'};
+const MSG={code:'Incorrect code. Try again.',busy:'Too many tries this hour. Try again after the top of the hour.',off:'Unlocking is not available right now. Try again later.'};
 const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
 async function viaLink(code){
   const b=await crypto.subtle.importKey('raw',te.encode(code+':'+link),'PBKDF2',false,['deriveKey']);
