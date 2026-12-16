@@ -275,7 +275,7 @@
   }
   .gate-legal strong { color: var(--text-secondary); }
 
-  [hidden]{display:none!important}
+  :root{--navy-900:#3d1547;--teal-500:#8a2575;--teal-400:#6d1a5c;--slate-500:#6f5f78;--slate-300:#c9bccf;--slate-200:#e6dbe9;--slate-100:#f3ebf5;--slate-50:#fbf7fc;--text-primary:#27122e;--text-secondary:#57465f;--text-muted:#736379;--shadow-sm:0 1px 2px rgba(61,21,71,.08);--shadow-md:0 8px 24px rgba(61,21,71,.12)}
   table.candidates{width:100%;min-width:1030px}
   table.candidates th:nth-child(1){width:165px}table.candidates th:nth-child(2){width:130px}table.candidates th:nth-child(3){width:225px}table.candidates th:nth-child(4){width:205px}table.candidates th:nth-child(5){width:152px}
   .contact a{display:block;margin-bottom:4px;font-size:13.5px;color:var(--teal-500)}.contact .loc{margin-top:0}
@@ -285,7 +285,7 @@
   .mbi.listed{background:#dcf3e4;color:#14532d}.mbi.likely{background:#fdebc8;color:#713f12}
   #gate-submit:disabled{opacity:.7;cursor:wait}
   @media(max-width:700px){.wrap{padding:24px 14px 60px}table.candidates,table.candidates tbody,table.candidates tr,table.candidates td{display:block;min-width:0;width:100%}table.candidates thead{display:none}table.candidates tr{padding:12px 4px;border-bottom:1px solid var(--border)}table.candidates td{border:0;padding:5px 12px}}
-  @media(prefers-color-scheme:dark){:root{--teal-500:#f08a5d;--teal-400:#f5a683}#gate-submit{color:#1a0f08}.mbi.listed{background:#14382a;color:#a7e8c1}.mbi.likely{background:#423010;color:#f6d896}}
+  @media(prefers-color-scheme:dark){:root{--navy-900:#4a1b56;--teal-500:#e79bd6;--teal-400:#f2bfe6;--bg:#23132a;--bg-alt:#180c1d;--text-primary:#f6eef8;--text-secondary:#cdbdd3;--text-muted:#a391aa;--border:#42294b;--slate-100:#301c38;--slate-200:#42294b}#gate-submit{color:#2a0f25}.mbi.listed{background:#14382a;color:#a7e8c1}.mbi.likely{background:#423010;color:#f6d896}}
 </style>
 </head>
 <body class="locked">
@@ -293,7 +293,6 @@
   <h1>Private page</h1>
   <p>Enter the access code to continue.</p>
   <p class="gate-legal"><strong>Authorized users only.</strong> Do not share or distribute anything on this page without permission.</p>
-  <p id="gate-nolink" hidden>Open this page once with the full private link on this device. After that, the access code is enough.</p>
   <form id="gate-form" autocomplete="off">
     <input type="password" id="gate-input" placeholder="Access code" inputmode="numeric" aria-label="Access code" required>
     <button type="submit" id="gate-submit">Unlock</button>
@@ -315,23 +314,38 @@ const un=s=>S.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0
 let mem={}; const ls={get(k){try{return localStorage.getItem(k)}catch(e){return mem[k]||null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){mem[k]=v;return false}}};
 const fromHash=()=>(/(?:^#|&)k=([\w-]{43})/.exec(location.hash)||[])[1];
 let link=fromHash()||ls.get(KEY), key;
-function needLink(){const m=!link;$('gate-nolink').hidden=!m;$('gate-form').hidden=m}
-needLink(); addEventListener('hashchange',()=>{link=fromHash()||link;needLink()});
-async function derive(code){
+addEventListener('hashchange',()=>{link=fromHash()||link});
+const API='https://reyhan-page-unlock.vercel.app/api/unlock', SK='rb_session';
+const fail=m=>Object.assign(new Error(m),{show:m});
+const MSG={code:'Incorrect code. Try again.',busy:'Too many tries. Wait 10 minutes and try again.',off:'Unlocking is not available right now. Try again later.'};
+const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+async function viaLink(code){
   const b=await crypto.subtle.importKey('raw',te.encode(code+':'+link),'PBKDF2',false,['deriveKey']);
-  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un("VRe4YS7q0FbVUyT7ppJgjw=="),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);
+  const w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un("VRe4YS7q0FbVUyT7ppJgjw=="),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);
+  return new S(await open(w,un("vf/NskMseND3ALSgo7jdQnXPiyIBOoNX3lULIZz/tX2W1p6ejqhRzuCXijaPEUbZ3lH4MArOAnjqNYCU")));
+}
+async function viaServer(code){
+  let r; try{r=await fetch(API,{method:'POST',body:code})}catch(e){throw fail(MSG.off)}
+  if(r.status===401)throw fail(MSG.code); if(r.status===429)throw fail(MSG.busy); if(!r.ok)throw fail(MSG.off);
+  return un((await r.json()).k);
+}
+async function show(raw){
+  const k=await imp(raw), pt=await open(k,await get("0383ecc9bc8ec0610280.bin")); key=k;
+  render(JSON.parse(new TextDecoder().decode(pt))); document.body.classList.remove('locked');
 }
 const open=(k,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12));
 async function get(n){const r=await fetch('data/'+n);if(!r.ok)throw new Error('net');return r.arrayBuffer()}
 $('gate-form').addEventListener('submit',async e=>{
   e.preventDefault(); const er=$('gate-error'),btn=$('gate-submit'); er.style.display='none';btn.disabled=true;btn.textContent='Unlocking…';
+  const code=$('gate-input').value.trim();
   try{
-    const buf=await get("8f678c777a51d9165071.bin"), k=await derive($('gate-input').value.trim());
-    let pt; try{pt=await open(k,buf)}catch(x){throw new Error('code')}
-    key=k; ls.set(KEY,link); render(JSON.parse(new TextDecoder().decode(pt))); document.body.classList.remove('locked');
-  }catch(x){er.textContent=x.message==='code'?'Incorrect code. Try again.':'Could not load the page data. Check your connection and try again.';er.style.display='block'}
+    let raw; if(link){try{raw=await viaLink(code);ls.set(KEY,link)}catch(x){}}
+    if(!raw)raw=await viaServer(code);
+    await show(raw); try{sessionStorage.setItem(SK,btoa(String.fromCharCode(...raw)))}catch(x){}
+  }catch(x){er.textContent=x.show||'Could not load the page. Check your connection and try again.';er.style.display='block'}
   btn.disabled=false;btn.textContent='Unlock';$('gate-input').value='';
 });
+(async()=>{let s;try{s=sessionStorage.getItem(SK)}catch(e){}if(s)try{await show(un(s))}catch(e){try{sessionStorage.removeItem(SK)}catch(x){}}})();
 function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
 async function pdf(a,r){
   const w=window.open('','_blank'); if(w)w.document.write('<title>Opening resume…</title><p style="font:16px sans-serif;padding:24px">Opening resume…</p>');
