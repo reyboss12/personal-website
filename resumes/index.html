@@ -284,8 +284,23 @@
   .mbi{display:inline-block;font-size:12.5px;font-weight:600;line-height:1.35;padding:4px 9px;border-radius:8px}
   .mbi.listed{background:#dcf3e4;color:#14532d}.mbi.likely{background:#fdebc8;color:#713f12}
   #gate-submit:disabled{opacity:.7;cursor:wait}
+  .mbi.none{background:var(--slate-100);color:var(--text-secondary)}
+  .btn{padding:10px 18px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text-primary);font:600 14px var(--font-body);cursor:pointer;white-space:nowrap}
+  .btn.main{background:var(--teal-500);border-color:var(--teal-500);color:#fff}.btn.main:hover{background:var(--teal-400)}.btn:disabled{opacity:.65;cursor:wait}
+  .search-row{flex-wrap:wrap}
+  #up-status{font-size:13.5px;color:var(--text-secondary);margin:0 0 14px}#up-status:empty{display:none}
+  #up{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--bg);color:var(--text-primary);padding:24px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+  #up::backdrop{background:rgba(24,12,29,.55)}
+  #up h2{font-family:var(--font-head);font-size:19px;margin:0 0 6px}#up p{font-size:13.5px;color:var(--text-secondary);margin:0 0 16px}
+  #up .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}#up .full{grid-column:1/-1}
+  #up label{display:block;font-size:13px;font-weight:600}
+  #up input,#up select{display:block;width:100%;margin-top:5px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;background:var(--bg-alt);color:var(--text-primary);font:400 14px var(--font-body)}
+  #up .row{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}#up #up-msg{margin:14px 0 0;min-height:19px}#up #up-msg.bad{color:var(--teal-500);font-weight:600}
+  #up [hidden]{display:none}
+  tr.fresh td{background:var(--slate-100)}
+  @media(max-width:520px){#up .grid{grid-template-columns:1fr}}
   @media(max-width:700px){.wrap{padding:24px 14px 60px}table.candidates,table.candidates tbody,table.candidates tr,table.candidates td{display:block;min-width:0;width:100%}table.candidates thead{display:none}table.candidates tr{padding:12px 4px;border-bottom:1px solid var(--border)}table.candidates td{border:0;padding:5px 12px}}
-  @media(prefers-color-scheme:dark){:root{--navy-900:#4a1b56;--teal-500:#e79bd6;--teal-400:#f2bfe6;--bg:#23132a;--bg-alt:#180c1d;--text-primary:#f6eef8;--text-secondary:#cdbdd3;--text-muted:#a391aa;--border:#42294b;--slate-100:#301c38;--slate-200:#42294b}#gate-submit{color:#2a0f25}.mbi.listed{background:#14382a;color:#a7e8c1}.mbi.likely{background:#423010;color:#f6d896}}
+  @media(prefers-color-scheme:dark){:root{--navy-900:#4a1b56;--teal-500:#e79bd6;--teal-400:#f2bfe6;--bg:#23132a;--bg-alt:#180c1d;--text-primary:#f6eef8;--text-secondary:#cdbdd3;--text-muted:#a391aa;--border:#42294b;--slate-100:#301c38;--slate-200:#42294b}#gate-submit,.btn.main{color:#2a0f25}.mbi.listed{background:#14382a;color:#a7e8c1}.mbi.likely{background:#423010;color:#f6d896}}
 </style>
 </head>
 <body class="locked">
@@ -302,11 +317,29 @@
 <div class="banner" id="banner"></div>
 <div class="wrap">
   <header class="page-head"><h1 id="h"></h1><p id="sub"></p></header>
-  <div class="search-row"><input type="text" id="search" placeholder="Search by name, role, or MBI status…" aria-label="Search candidates"><span class="count-pill" id="count-pill"></span></div>
+  <div class="search-row"><input type="text" id="search" placeholder="Search by name, role, or MBI status…" aria-label="Search candidates"><span class="count-pill" id="count-pill"></span><button type="button" class="btn main" id="add">Add resume</button></div>
+  <p id="up-status" role="status"></p>
   <div id="cats"></div>
   <p class="empty-state" id="empty-state">No candidates match your search.</p>
   <footer class="page-foot" id="foot"></footer>
 </div>
+<dialog id="up" aria-labelledby="up-h"><form id="up-form" autocomplete="off">
+  <h2 id="up-h">Add a resume</h2>
+  <p>Choose a file and check the details. Everyone with the access code will see the new row.</p>
+  <div class="grid">
+    <label class="full">Resume (PDF or Word .docx, up to 10 MB)<input type="file" id="u-file" accept=".pdf,.docx" required></label>
+    <label>Name<input id="u-n" maxlength="120" required></label>
+    <label>Latest role<input id="u-r" maxlength="160" required></label>
+    <label>Group<select id="u-g"></select></label>
+    <label id="u-gn-wrap" hidden>New group name<input id="u-gn" maxlength="60"></label>
+    <label>IRS MBI<select id="u-m"></select></label>
+    <label>Location<input id="u-l" maxlength="120"></label>
+    <label>Email<input id="u-e" type="email" maxlength="160"></label>
+    <label>Phone<input id="u-p" type="tel" maxlength="40"></label>
+  </div>
+  <p id="up-msg" role="alert"></p>
+  <div class="row"><button type="button" class="btn" id="up-cancel">Cancel</button><button type="submit" class="btn main" id="up-go">Add resume</button></div>
+</form></dialog>
 <script>
 (function(){
 const $=id=>document.getElementById(id), KEY='rb_link', S=Uint8Array, te=new TextEncoder();
@@ -315,23 +348,56 @@ let mem={}; const ls={get(k){try{return localStorage.getItem(k)}catch(e){return 
 const fromHash=()=>(/(?:^#|&)k=([\w-]{43})/.exec(location.hash)||[])[1];
 let link=fromHash()||ls.get(KEY), key;
 addEventListener('hashchange',()=>{link=fromHash()||link});
-const API='https://reyhan-page-unlock.vercel.app/api/unlock', SK='rb_session';
+const API='https://reyhan-page-unlock.vercel.app/api/unlock', STORE='https://xmjmdekdienqwdsnorpc.supabase.co/functions/v1/resumes/', SK='rb_session';
 const fail=m=>Object.assign(new Error(m),{show:m});
-const MSG={code:'Incorrect code. Try again.',busy:'Too many tries this hour. Try again after the top of the hour.',off:'Unlocking is not available right now. Try again later.'};
-const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+const MSG={code:'Incorrect code. Try again.',busy:'Too many tries this hour. Try again after the top of the hour.',off:'Could not reach the unlock service. An ad blocker, VPN or this network may be blocking it. Try another browser or network.'};
+const imp=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 async function viaLink(code){
   const b=await crypto.subtle.importKey('raw',te.encode(code+':'+link),'PBKDF2',false,['deriveKey']);
   const w=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un("VRe4YS7q0FbVUyT7ppJgjw=="),iterations:600000},b,{name:'AES-GCM',length:256},false,['decrypt']);
   return new S(await open(w,un("0MSxKxJVDdqbQhKjqy/IXB30P4eKvMdgW3uJyA1At1w2cun0y4zupHZELE8rtlnOgda+sc95Kq5MYCrz")));
 }
 async function viaServer(code){
-  let r; try{r=await fetch(API,{method:'POST',body:code})}catch(e){throw fail(MSG.off)}
+  // Two routes to the same check, because some networks block one of them.
+  let r; for(const u of [STORE+'unlock',API]){
+    try{r=await fetch(u,{method:'POST',body:code,signal:AbortSignal.timeout(12000)})}catch(e){continue}
+    if(r.ok||r.status===401||r.status===429)break;
+  }
+  if(!r)throw fail(MSG.off);
   if(r.status===401)throw fail(MSG.code); if(r.status===429)throw fail(MSG.busy); if(!r.ok)throw fail(MSG.off);
   return un((await r.json()).k);
 }
-async function show(raw){
+let token, base, added=[], fresh;
+async function show(raw,code){
   const k=await imp(raw), pt=await open(k,await get("2c8afff64ee9eab216f0.bin")); key=k;
-  render(JSON.parse(new TextDecoder().decode(pt))); document.body.classList.remove('locked');
+  base=JSON.parse(new TextDecoder().decode(pt)); added=[]; draw(); document.body.classList.remove('locked');
+  const h=await crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  token=btoa(String.fromCharCode(...new S(await crypto.subtle.sign('HMAC',h,te.encode('resume-uploads-v1'))))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  loadAdded(code);
+}
+const store=(path,o={})=>fetch(STORE+path,{...o,headers:{authorization:'Bearer '+token},signal:AbortSignal.timeout(o.body?90000:20000)});
+const b64=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(t)};
+async function seal(bytes){const iv=crypto.getRandomValues(new S(12)),ct=new S(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes)),o=new S(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function toRow(x){
+  const d=JSON.parse(new TextDecoder().decode(await open(key,un(x.meta)))), c=[];
+  if(d.e)c.push([d.e,'mailto:'+encodeURIComponent(d.e).replace(/%40/g,'@')]); if(d.p)c.push([d.p,'tel:'+d.p.replace(/[^\d+]/g,'')]);
+  return {g:d.g,row:{n:d.n,l:d.l,m:d.m,r:d.r,w:'Added '+new Date(x.created_at).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}),c,f:x.id,up:d.t,i:x.id}};
+}
+async function loadAdded(code){
+  const st=$('up-status'); st.textContent='';
+  try{
+    let r=await store('list');
+    if(r.status===401&&code){await viaServer(code);r=await store('list')}
+    if(r.status===401){st.textContent='To see or add uploaded resumes, close this tab, open the page again and enter the access code.';return}
+    if(!r.ok)throw 0;
+    let bad=0; const rows=[]; for(const x of await r.json())try{rows.push(await toRow(x))}catch(e){bad++}
+    added=rows; if(rows.length)draw(); if(bad)st.textContent=bad+' uploaded resume'+(bad>1?'s':'')+' could not be read.';
+  }catch(e){st.textContent='Uploaded resumes could not be loaded. Reload the page to try again.'}
+}
+function draw(){
+  const gs=base.groups.map(g=>({...g,rows:[...g.rows]}));
+  for(const a of added){let g=gs.find(x=>x.name.toLowerCase()===a.g.toLowerCase());if(!g)gs.push(g={name:a.g,rows:[]});g.rows.push(a.row)}
+  render({...base,groups:gs});
 }
 const open=(k,buf)=>crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},k,buf.slice(12));
 async function get(n){const r=await fetch('data/'+n);if(!r.ok)throw new Error('net');return r.arrayBuffer()}
@@ -341,16 +407,18 @@ $('gate-form').addEventListener('submit',async e=>{
   try{
     let raw; if(link){try{raw=await viaLink(code);ls.set(KEY,link)}catch(x){}}
     if(!raw)raw=await viaServer(code);
-    await show(raw); try{sessionStorage.setItem(SK,btoa(String.fromCharCode(...raw)))}catch(x){}
+    await show(raw,code); try{sessionStorage.setItem(SK,btoa(String.fromCharCode(...raw)))}catch(x){}
   }catch(x){er.textContent=x.show||'Could not load the page. Check your connection and try again.';er.style.display='block'}
   btn.disabled=false;btn.textContent='Unlock';$('gate-input').value='';
 });
 (async()=>{let s;try{s=sessionStorage.getItem(SK)}catch(e){}if(s)try{await show(un(s))}catch(e){try{sessionStorage.removeItem(SK)}catch(x){}}})();
 function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n}
 async function pdf(a,r){
-  const w=window.open('','_blank'); if(w)w.document.write('<title>Opening resume…</title><p style="font:16px sans-serif;padding:24px">Opening resume…</p>');
+  const doc=r.up==='docx', w=doc?null:window.open('','_blank'); if(w)w.document.write('<title>Opening resume…</title><p style="font:16px sans-serif;padding:24px">Opening resume…</p>');
   const t=a.textContent;a.textContent='Opening…';
-  try{const u=URL.createObjectURL(new Blob([await open(key,await get(r.f))],{type:'application/pdf'}));
+  try{const buf=r.up?await store('file/'+r.f).then(x=>{if(!x.ok)throw new Error('net');return x.arrayBuffer()}):await get(r.f);
+    const u=URL.createObjectURL(new Blob([await open(key,buf)],{type:doc?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'application/pdf'}));
+    if(doc){const k=el('a');k.href=u;k.download=r.n.replace(/[^\p{L}\p{N} .-]/gu,'')+' resume.docx';k.click();a.textContent=t;return}
     if(w)w.location=u;else location.href=u; a.textContent=t;
   }catch(e){if(w)w.close();a.textContent='Could not open. Retry';}
 }
@@ -365,11 +433,11 @@ function render(d){
     const s=el('div','table-scroll'),t=el('table','candidates'),hd=el('thead'),hr=el('tr'),b=el('tbody');
     ['Name','IRS MBI','Latest role','Contact','Resume','Notes'].forEach(x=>hr.append(el('th',null,x)));hd.append(hr);
     g.rows.forEach((r,i)=>{
-      const tr=el('tr'),n=el('td','name',(i+1)+'. '+r.n);n.dataset.l='';if(r.l)n.append(el('span','loc',r.l));
-      const m=el('td');m.append(el('span','mbi '+(/^Likely/.test(r.m)?'likely':'listed'),r.m));
+      const tr=el('tr',r.i===fresh&&r.up?'fresh':''),n=el('td','name',(i+1)+'. '+r.n);n.dataset.l='';if(r.l)n.append(el('span','loc',r.l));
+      const m=el('td');m.append(el('span','mbi '+(/^Likely/.test(r.m)?'likely':r.up&&/^Not/.test(r.m)?'none':'listed'),r.m));
       const ro=el('td','title',r.r);if(r.w)ro.append(el('span','loc',r.w));
-      const ct=el('td','contact');if(r.c)r.c.forEach(([x,u])=>{const k=el('a',null,x);k.href=u;if(/^http/.test(u)){k.target='_blank';k.rel='noopener noreferrer'}ct.append(k)});else ct.append(el('span','loc','Message through Indeed'));
-      const l=el('td'),a=el('a','resume-link',r.f?'View resume →':'View on Indeed →');
+      const ct=el('td','contact');if(r.up&&!r.c.length)ct.append(el('span','loc','Not listed'));else if(r.c)r.c.forEach(([x,u])=>{const k=el('a',null,x);k.href=u;if(/^http/.test(u)){k.target='_blank';k.rel='noopener noreferrer'}ct.append(k)});else ct.append(el('span','loc','Message through Indeed'));
+      const l=el('td'),a=el('a','resume-link',r.f?(r.up==='docx'?'Download resume →':'View resume →'):'View on Indeed →');
       if(r.f){a.href='#';a.onclick=e=>{e.preventDefault();pdf(a,r)}}else{a.href=r.u;a.target='_blank';a.rel='noopener noreferrer'}
       l.append(a);
       const nt=el('td','notes-cell'),ta=el('textarea','notes-textarea'),st=el('span','notes-status'),nk='rb_note_'+r.i;
@@ -385,6 +453,76 @@ function render(d){
     $('count-pill').textContent=k+' of '+rows.length+' candidates';$('empty-state').style.display=k?'none':'block'};
   q.oninput=up;up();
 }
+// ---- Add a resume ----
+const dlg=$('up'), F=['n','r','l','e','p'], NEW='__new', msg=(t,bad)=>{$('up-msg').textContent=t;$('up-msg').className=bad?'bad':''};
+let picked;
+$('add').onclick=()=>{
+  $('up-form').reset(); msg(''); picked=null;
+  const opt=(v,t)=>{const o=el('option','',t||v);o.value=v;return o};
+  const names=[...new Set([...base.groups.map(g=>g.name),...added.map(a=>a.g)])];
+  $('u-g').replaceChildren(...names.map(n=>opt(n)),opt(NEW,'New group…'));
+  $('u-m').replaceChildren(...[...new Set(['Not stated','Mentioned on resume',...base.groups.flatMap(g=>g.rows.map(r=>r.m))])].filter(Boolean).map(m=>opt(m)));
+  $('u-g').onchange(); dlg.showModal();
+};
+$('u-g').onchange=()=>{const n=$('u-g').value===NEW;$('u-gn-wrap').hidden=!n;$('u-gn').required=n};
+$('up-cancel').onclick=()=>dlg.close();
+dlg.oncancel=e=>{if($('up-go').disabled)e.preventDefault()};
+async function pdfText(bytes){
+  const lib=await import('./vendor/pdf.min.js'); lib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+  const doc=await lib.getDocument({data:bytes,isEvalSupported:false}).promise; let t='';
+  try{for(let i=1;i<=Math.min(doc.numPages,4);i++){for(const x of (await (await doc.getPage(i)).getTextContent()).items)t+=x.str+(x.hasEOL?'\n':'');t+='\n'}}finally{doc.destroy()}
+  return t;
+}
+async function docxText(b){
+  const v=new DataView(b.buffer,b.byteOffset,b.length); let e=b.length-22; while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('zip'); let p=v.getUint32(e+16,true);
+  for(let i=v.getUint16(e+10,true);i>0;i--){
+    const nl=v.getUint16(p+28,true), name=new TextDecoder().decode(b.subarray(p+46,p+46+nl));
+    if(name==='word/document.xml'){
+      const at=v.getUint32(p+42,true), from=at+30+v.getUint16(at+26,true)+v.getUint16(at+28,true), raw=b.slice(from,from+v.getUint32(p+20,true));
+      const xml=v.getUint16(p+10,true)?await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(raw);
+      const d=new DOMParser().parseFromString(xml,'application/xml');
+      return [...d.getElementsByTagName('w:p')].map(x=>[...x.getElementsByTagName('w:t')].map(y=>y.textContent).join('')).join('\n');
+    }
+    p+=46+nl+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+  }
+  throw new Error('not a Word file');
+}
+function guess(t,file){
+  const L=t.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean), top=L.slice(0,25), cap=s=>s===s.toUpperCase()?s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu,c=>c.toUpperCase()):s;
+  const job=/\b(engineer|developer|architect|analyst|manager|administrator|consultant|designer|scientist|specialist|lead|director|tester|programmer|dba|devops|officer|coordinator|technician|intern)\b/i;
+  const name=x=>/^[\p{L}][\p{L}.,'’ -]{3,45}$/u.test(x)&&x.split(' ').length>1&&x.split(' ').length<6&&!job.test(x)&&!/resume|curriculum|vitae|summary|profile|experience|education|objective|skills|contact|university|confidential/i.test(x);
+  const e=(t.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/)||[''])[0], p=(t.match(/(?:\+?1[ .-]?)?\(?\b\d{3}\)?[ .-]?\d{3}[ .-]\d{4}\b/)||[''])[0];
+  const split=top.flatMap(x=>x.split(/\s*[|•·]\s*|,?\s{2,}/));
+  const n=split.find(name)||file.replace(/\.\w+$/,'').replace(/resume|cv|\(.*?\)|\d+/gi,' ').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim();
+  return {n:cap(n),e,p:p.trim(),r:cap(split.find(x=>x.length<80&&job.test(x)&&x.split(' ').length<10)||''),l:(top.join('\n').match(/\b[A-Z][a-zA-Z.]+(?: [A-Z][a-zA-Z.]+){0,2}, ?[A-Z]{2}\b/)||[''])[0],mbi:/\bMBI\b/.test(t)};
+}
+$('u-file').onchange=async()=>{
+  const f=$('u-file').files[0]; picked=null; if(!f)return; msg('Reading the resume…');
+  if(f.size>10e6)return msg('That file is over 10 MB. Choose a smaller one.',1);
+  const b=new S(await f.arrayBuffer()), t=b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46?'pdf':b[0]===0x50&&b[1]===0x4b&&/\.docx$/i.test(f.name)?'docx':null;
+  if($('u-file').files[0]!==f)return;
+  if(!t)return msg('Choose a PDF or a Word .docx file.',1);
+  const mine=picked={b,t}; let x='';
+  try{x=t==='pdf'?await pdfText(b.slice()):await docxText(b)}catch(e){}
+  if(picked!==mine)return;
+  const g=guess(x,f.name); for(const k of F)$('u-'+k).value=g[k]||''; $('u-m').value=g.mbi?'Mentioned on resume':'Not stated';
+  msg(x.trim()?'Filled in from the resume. Please check each field.':'No text could be read from this file, so please fill in the details.');
+};
+$('up-form').onsubmit=async ev=>{
+  ev.preventDefault(); if(!picked){if(!$('up-msg').classList.contains('bad'))msg('Choose a resume first.',1);return}
+  const go=$('up-go'), v=id=>$(id).value.trim(), {b,t}=picked, d={t,m:$('u-m').value,g:$('u-g').value===NEW?v('u-gn'):$('u-g').value};
+  for(const k of F)d[k]=v('u-'+k); if(!d.n||!d.r||!d.g)return msg('Name, latest role and group are needed.',1);
+  go.disabled=$('up-cancel').disabled=true;go.textContent='Adding…';msg('');
+  try{
+    const fd=new FormData(); fd.set('meta',b64(await seal(te.encode(JSON.stringify(d))))); fd.set('file',new Blob([await seal(b)]),'f');
+    const r=await store('upload',{method:'POST',body:fd});
+    if(!r.ok)throw fail({401:'Your login has expired. Reload the page and enter the access code again.',413:'That file is too large.',429:'The daily upload limit has been reached. Try again tomorrow.'}[r.status]||'Could not add the resume. Try again.');
+    const a=await toRow(await r.json()); added.push(a); fresh=a.row.i; $('search').value=''; draw(); dlg.close();
+    $('up-status').textContent=d.n+' was added to '+d.g+'.'; document.querySelector('tr.fresh')?.scrollIntoView({block:'center'});
+  }catch(e){msg(e.show||'Could not add the resume. Check your connection and try again.',1)}
+  go.disabled=$('up-cancel').disabled=false;go.textContent='Add resume';
+};
 })();
 </script>
 </body>
